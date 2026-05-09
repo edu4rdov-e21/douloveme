@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Você tá com raiva de mim?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    font-family: 'Quicksand', sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #ffd1dc 0%, #ffb6c1 35%, #e0bbf0 70%, #d8b4f8 100%);
+    background-size: 200% 200%;
+    animation: gradientShift 12s ease infinite;
+    color: #5a2a4a;
+    position: relative;
+  }
+
+  @keyframes gradientShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Floating background hearts */
+  .bg-hearts {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .bg-heart {
+    position: absolute;
+    bottom: -50px;
+    font-size: 24px;
+    opacity: 0.5;
+    animation: floatUp linear infinite;
+    user-select: none;
+  }
+
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.6; }
+    100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* Main scene */
+  .scene {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .title {
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    font-weight: 700;
+    color: #c2185b;
+    text-shadow: 0 4px 24px rgba(255, 105, 180, 0.35);
+    margin-bottom: 12px;
+    line-height: 1.15;
+    animation: bounce 2.4s ease-in-out infinite;
+  }
+
+  .subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+    font-weight: 500;
+    color: #7b1f5e;
+    margin-bottom: 56px;
+    opacity: 0.85;
+    animation: fadeIn 1.2s ease 0.2s both;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 0.85; transform: translateY(0); }
+  }
+
+  .buttons {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+  }
+
+  .btn {
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+    padding: 18px 44px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    color: #fff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+                left 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+                top 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.3s ease,
+                background 0.3s ease;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .btn-yes {
+    background: linear-gradient(135deg, #ff5b6e, #d6224a);
+    position: fixed;
+    z-index: 3;
+  }
+
+  .btn-no {
+    background: linear-gradient(135deg, #5cd97a, #2fae5a);
+    transform-origin: center;
+  }
+
+  .btn:hover {
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.25);
+  }
+
+  .btn:active {
+    filter: brightness(0.95);
+  }
+
+  /* Final scene */
+  .final {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    background: linear-gradient(135deg, #ffd1dc 0%, #ffb6c1 50%, #e0bbf0 100%);
+    animation: fadeInScene 0.8s ease both;
+  }
+
+  .final.show { display: flex; }
+
+  @keyframes fadeInScene {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .final-message {
+    font-size: clamp(1.8rem, 5vw, 3.5rem);
+    font-weight: 700;
+    color: #c2185b;
+    text-shadow: 0 4px 24px rgba(255, 105, 180, 0.35);
+    margin-bottom: 40px;
+    line-height: 1.2;
+    animation: pop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  @keyframes pop {
+    0%   { transform: scale(0.4); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .btn-love {
+    background: linear-gradient(135deg, #ff7eb3, #ff4f8b);
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    padding: 18px 40px;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(255, 79, 139, 0.45);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+
+  .btn-love:hover { transform: scale(1.06); }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.05); }
+  }
+
+  /* Falling hearts on final scene */
+  .falling-heart {
+    position: fixed;
+    top: -40px;
+    font-size: 28px;
+    pointer-events: none;
+    animation: fall linear forwards;
+    z-index: 6;
+    user-select: none;
+  }
+
+  @keyframes fall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0.4; }
+  }
+
+  @media (max-width: 600px) {
+    .buttons { gap: 16px; height: 100px; }
+    .btn { padding: 14px 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-hearts" id="bgHearts" aria-hidden="true"></div>
+
+<div class="scene" id="scene">
+  <h1 class="title">Você tá com raiva de mim? 🥺</h1>
+  <p class="subtitle">preciso saber...</p>
+
+  <div class="buttons" id="buttonsArea">
+    <button class="btn btn-yes" id="btnYes" type="button">Sim</button>
+    <button class="btn btn-no"  id="btnNo"  type="button">Não</button>
+  </div>
+</div>
+
+<div class="final" id="final" aria-hidden="true">
+  <h2 class="final-message">eu sabia que você me ama 💕</h2>
+  <button class="btn-love" id="btnLove" type="button">te amo também</button>
+</div>
+
+<script>
+(() => {
+  /* ---------- Background floating hearts ---------- */
+  const bgHearts = document.getElementById('bgHearts');
+  const heartChars = ['💗', '💖', '💕', '💓', '💞', '🤍', '💘'];
+
+  function spawnBgHeart() {
+    const h = document.createElement('span');
+    h.className = 'bg-heart';
+    h.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = (16 + Math.random() * 28) + 'px';
+    const duration = 8 + Math.random() * 10;
+    h.style.animationDuration = duration + 's';
+    h.style.opacity = (0.35 + Math.random() * 0.4).toFixed(2);
+    bgHearts.appendChild(h);
+    setTimeout(() => h.remove(), duration * 1000 + 200);
+  }
+  for (let i = 0; i < 12; i++) {
+    setTimeout(spawnBgHeart, Math.random() * 4000);
+  }
+  setInterval(spawnBgHeart, 700);
+
+  /* ---------- Buttons logic ---------- */
+  const btnYes = document.getElementById('btnYes');
+  const btnNo  = document.getElementById('btnNo');
+  const scene  = document.getElementById('scene');
+
+  /* Position btnYes absolutely centered initially, after DOM ready */
+  function positionYesInitially() {
+    const r = btnYes.getBoundingClientRect();
+    const sceneRect = scene.getBoundingClientRect();
+    /* Place beside the No button, roughly */
+    const noRect = btnNo.getBoundingClientRect();
+    btnYes.style.left = (noRect.left - r.width - 32) + 'px';
+    btnYes.style.top  = (noRect.top + (noRect.height - r.height) / 2) + 'px';
+  }
+
+  /* Use a slight timeout so layout is ready */
+  window.addEventListener('load', () => {
+    /* btnYes starts as absolutely positioned; place it near center-left */
+    requestAnimationFrame(() => {
+      const noRect = btnNo.getBoundingClientRect();
+      const yesW = btnYes.offsetWidth;
+      const yesH = btnYes.offsetHeight;
+      btnYes.style.left = (noRect.left - yesW - 32) + 'px';
+      btnYes.style.top  = (noRect.top + (noRect.height - yesH) / 2) + 'px';
+    });
+  });
+
+  function distanceToRect(x, y, rect) {
+    const cx = Math.max(rect.left, Math.min(x, rect.right));
+    const cy = Math.max(rect.top,  Math.min(y, rect.bottom));
+    const dx = x - cx;
+    const dy = y - cy;
+    return Math.hypot(dx, dy);
+  }
+
+  /* ---------- "Sim" esquiva pertinho do mouse ---------- */
+  const YES_FLEE_RADIUS = 90;   /* só foge quando o mouse chega bem perto */
+  const YES_DODGE_DIST  = 70;   /* o quanto ele desloca por esquiva (px) */
+  let lastFlee = 0;
+
+  function dodgeYes(pointerX, pointerY) {
+    const now = Date.now();
+    if (now - lastFlee < 90) return; /* throttle leve, mantém suavidade */
+    lastFlee = now;
+
+    const rect = btnYes.getBoundingClientRect();
+    const cx = rect.left + rect.width  / 2;
+    const cy = rect.top  + rect.height / 2;
+
+    /* Vetor do cursor para o centro do botão = direção em que ele deve fugir */
+    let dx = cx - pointerX;
+    let dy = cy - pointerY;
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len;
+    dy /= len;
+
+    /* Adiciona uma leve variação aleatória pra parecer mais "vivo" */
+    const jitter = (Math.random() - 0.5) * 0.6;
+    const ang = Math.atan2(dy, dx) + jitter;
+    dx = Math.cos(ang);
+    dy = Math.sin(ang);
+
+    const margin = 12;
+    const w = btnYes.offsetWidth;
+    const h = btnYes.offsetHeight;
+    const maxX = window.innerWidth  - w - margin;
+    const maxY = window.innerHeight - h - margin;
+
+    let curLeft = parseFloat(btnYes.style.left);
+    let curTop  = parseFloat(btnYes.style.top);
+    if (isNaN(curLeft)) curLeft = rect.left;
+    if (isNaN(curTop))  curTop  = rect.top;
+
+    let newX = curLeft + dx * YES_DODGE_DIST;
+    let newY = curTop  + dy * YES_DODGE_DIST;
+
+    /* Se bater na borda, reflete pra dentro pra continuar visível e divertido */
+    if (newX < margin)        newX = margin + Math.abs(newX - margin);
+    if (newX > maxX)          newX = maxX   - (newX - maxX);
+    if (newY < margin)        newY = margin + Math.abs(newY - margin);
+    if (newY > maxY)          newY = maxY   - (newY - maxY);
+
+    /* Clamp final por garantia */
+    newX = Math.max(margin, Math.min(newX, maxX));
+    newY = Math.max(margin, Math.min(newY, maxY));
+
+    btnYes.style.left = newX + 'px';
+    btnYes.style.top  = newY + 'px';
+  }
+
+  function maybeFleeYes(x, y) {
+    const rect = btnYes.getBoundingClientRect();
+    const dist = distanceToRect(x, y, rect);
+    if (dist < YES_FLEE_RADIUS) dodgeYes(x, y);
+  }
+
+  /* ---------- Pointer tracking ---------- */
+  let lastPointer = null;
+
+  document.addEventListener('mousemove', (e) => {
+    lastPointer = { x: e.clientX, y: e.clientY };
+    maybeFleeYes(e.clientX, e.clientY);
+  });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!e.touches.length) return;
+    const t = e.touches[0];
+    lastPointer = { x: t.clientX, y: t.clientY };
+    maybeFleeYes(t.clientX, t.clientY);
+  }, { passive: true });
+
+  /* On mobile, intercept tap on Yes and reposition before click registers */
+  btnYes.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    fleeYes();
+  }, { passive: false });
+
+  btnYes.addEventListener('click', (e) => {
+    /* Just in case a click sneaks through, run away once more */
+    e.preventDefault();
+    fleeYes();
+  });
+
+  /* Reposition Yes if window resizes so it stays in viewport */
+  window.addEventListener('resize', () => {
+    const rect = btnYes.getBoundingClientRect();
+    const w = btnYes.offsetWidth;
+    const h = btnYes.offsetHeight;
+    const maxX = window.innerWidth  - w - 12;
+    const maxY = window.innerHeight - h - 12;
+    let x = parseFloat(btnYes.style.left) || rect.left;
+    let y = parseFloat(btnYes.style.top)  || rect.top;
+    x = Math.max(12, Math.min(x, maxX));
+    y = Math.max(12, Math.min(y, maxY));
+    btnYes.style.left = x + 'px';
+    btnYes.style.top  = y + 'px';
+  });
+
+  /* ---------- "Não" click → final scene ---------- */
+  const finalScene = document.getElementById('final');
+  const btnLove    = document.getElementById('btnLove');
+
+  btnNo.addEventListener('click', () => {
+    finalScene.classList.add('show');
+    finalScene.setAttribute('aria-hidden', 'false');
+    document.getElementById('scene').style.display = 'none';
+    startFallingHearts();
+  });
+
+  btnLove.addEventListener('click', () => {
+    /* Burst of hearts on click */
+    for (let i = 0; i < 30; i++) {
+      setTimeout(spawnFallingHeart, i * 30);
+    }
+  });
+
+  /* ---------- Falling hearts on final scene ---------- */
+  function spawnFallingHeart() {
+    const h = document.createElement('span');
+    h.className = 'falling-heart';
+    h.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = (20 + Math.random() * 28) + 'px';
+    const duration = 4 + Math.random() * 4;
+    h.style.animationDuration = duration + 's';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), duration * 1000 + 200);
+  }
+
+  let fallingInterval = null;
+  function startFallingHearts() {
+    /* Initial burst */
+    for (let i = 0; i < 20; i++) {
+      setTimeout(spawnFallingHeart, i * 80);
+    }
+    if (fallingInterval) return;
+    fallingInterval = setInterval(spawnFallingHeart, 220);
+  }
+})();
+</script>
+</body>
+</html>
